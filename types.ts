@@ -8,6 +8,34 @@ export type SortDirection = "asc" | "desc" | null;
 
 export type StatusVariant = "active" | "inactive" | "pending" | string;
 
+// ── Column filter types ──────────────────────────────────────────────────────
+
+/** How a column's values should be filtered */
+export type ColumnFilterType =
+  | "text"        // free-text substring match
+  | "number"      // numeric range (min/max)
+  | "select"      // multi-select from enumerated values
+  | "date"        // smart date parsing (before/after/between/natural lang)
+  | "boolean";    // true/false toggle
+
+/** The active filter value for a single column */
+export type ColumnFilterValue =
+  | { type: "text";    value: string }
+  | { type: "number";  min?: number; max?: number }
+  | { type: "select";  values: string[] }   // OR logic across selections
+  | { type: "date";    from?: string; to?: string; raw?: string }  // ISO dates or natural text
+  | { type: "boolean"; value: boolean | null };  // null = no filter
+
+/** A saved named view = columns config + active column filters */
+export interface SavedView {
+  id: string;
+  name: string;
+  columnFilters: Record<string, ColumnFilterValue>;
+  globalFilter: string;
+  sortKey: string | null;
+  sortDir: SortDirection;
+}
+
 // ── Column Definition ────────────────────────────────────────────────────────
 
 export interface ColumnDef<TRow = Record<string, unknown>> {
@@ -34,6 +62,18 @@ export interface ColumnDef<TRow = Record<string, unknown>> {
 
   /** Whether this column participates in global text filtering. Default: true */
   filterable?: boolean;
+
+  /** 
+   * The filter type for this column's per-column filter UI.
+   * Auto-detected from column data if not provided.
+   */
+  filterType?: ColumnFilterType;
+
+  /** 
+   * Explicit set of options for "select" filter type.
+   * If not provided and filterType=select, options are auto-derived from data.
+   */
+  filterOptions?: string[];
 
   /** Tailwind / CSS class applied to both th and td */
   className?: string;
@@ -99,6 +139,9 @@ export interface BestGridProps<TRow = Record<string, unknown>> {
   /** Placeholder for the filter input */
   filterPlaceholder?: string;
 
+  /** Enable per-column filter dropdowns (funnel icon on each header) */
+  columnFilters?: boolean;
+
   /** Enable column sorting */
   sortable?: boolean;
 
@@ -124,6 +167,13 @@ export interface BestGridProps<TRow = Record<string, unknown>> {
   /** Default page size */
   defaultPageSize?: number;
 
+  // ── Virtual Scroll ─────────────────────────────────────────────────────────
+  /** Use virtual scrolling instead of pagination. Set maxHeight for the scroll container. */
+  virtualScroll?: boolean;
+
+  /** Height of the virtual scroll container (default: "600px") */
+  virtualScrollHeight?: string;
+
   // ── Selection callbacks ───────────────────────────────────────────────────
   onSelectionChange?: (selectedRows: TRow[]) => void;
 
@@ -133,6 +183,9 @@ export interface BestGridProps<TRow = Record<string, unknown>> {
   // ── Theming ───────────────────────────────────────────────────────────────
   /** Pass a GridTheme object to style the grid */
   theme?: GridTheme;
+
+  /** Force dark mode (overrides OS preference) */
+  darkMode?: boolean;
 
   /** Extra className on the outermost wrapper */
   className?: string;

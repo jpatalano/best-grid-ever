@@ -1,5 +1,8 @@
 export { BestGrid, StatusBadge } from "./BestGrid";
-export type { BestGridProps, ColumnDef, ActionDef, SortDirection } from "./types";
+export type {
+  BestGridProps, ColumnDef, ActionDef, SortDirection,
+  ColumnFilterType, ColumnFilterValue, SavedView,
+} from "./types";
 export {
   PerfectionTheme,
   MidnightTheme,
@@ -8,5 +11,6 @@ export {
   FiftyShadesTheme,
   THEMES,
   themeToCSS,
+  resolveTokens,
 } from "./themes";
-export type { GridTheme } from "./themes";
+export type { GridTheme, GridThemeTokens } from "./themes";
